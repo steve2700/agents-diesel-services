@@ -12,6 +12,7 @@ import "./globals.css"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { FloatingActions } from "@/components/floating-actions"
+import { TrackClicks } from "@/components/track-clicks"
 import { JsonLd } from "@/components/json-ld"
 import { GOOGLE_ADS_CONVERSION_ID } from "@/lib/analytics"
 import { SITE } from "@/lib/site"
@@ -95,6 +96,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main className="pb-[72px] md:pb-0">{children}</main>
         <Footer />
         <FloatingActions />
+        <TrackClicks />
         <Analytics />
         <SpeedInsights />
       </body>

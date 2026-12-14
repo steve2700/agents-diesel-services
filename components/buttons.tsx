@@ -4,7 +4,6 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { PhoneIcon, WhatsAppIcon } from "@/components/icons"
 import { SITE, WA_LINK } from "@/lib/site"
-import { trackCallClick, trackWhatsAppClick } from "@/lib/analytics"
 
 const base =
   "inline-flex items-center justify-center gap-2.5 rounded-full font-display font-semibold tracking-wide transition duration-200 active:scale-95 focus-visible:outline-offset-4"
@@ -23,7 +22,7 @@ type Look = keyof typeof looks
 
 export function CallButton({ size = "lg", look = "red", label = "Call Now", pulse = false, className = "" }: { size?: Size; look?: Look; label?: string; pulse?: boolean; className?: string }) {
   return (
-    <a href={`tel:${SITE.phoneTel}`} onClick={trackCallClick} className={`${base} ${sizes[size]} ${looks[look]} ${pulse ? "ring" : ""} ${className}`}>
+    <a href={`tel:${SITE.phoneTel}`} className={`${base} ${sizes[size]} ${looks[look]} ${pulse ? "ring" : ""} ${className}`}>
       <PhoneIcon className="h-5 w-5" />
       {label}
     </a>
@@ -32,7 +31,7 @@ export function CallButton({ size = "lg", look = "red", label = "Call Now", puls
 
 export function WhatsAppButton({ size = "lg", look = "green", label = "WhatsApp Us", message = "Hi Agents Diesel Services, I need help with my truck.", className = "" }: { size?: Size; look?: Look; label?: string; message?: string; className?: string }) {
   return (
-    <a href={WA_LINK(message)} target="_blank" rel="noopener noreferrer" onClick={trackWhatsAppClick} className={`${base} ${sizes[size]} ${looks[look]} ${className}`}>
+    <a href={WA_LINK(message)} target="_blank" rel="noopener noreferrer" className={`${base} ${sizes[size]} ${looks[look]} ${className}`}>
       <WhatsAppIcon className="h-6 w-6" />
       {label}
     </a>
@@ -50,7 +49,7 @@ export function LinkButton({ href, children, size = "lg", look = "dark", classNa
 /** Round icon only buttons */
 export function CircleCall({ className = "" }: { className?: string }) {
   return (
-    <a href={`tel:${SITE.phoneTel}`} onClick={trackCallClick} aria-label={`Call Agents Diesel Services on ${SITE.phoneDisplay}`} className={`flex h-12 w-12 items-center justify-center rounded-full bg-signal text-white transition hover:bg-signal-dark active:scale-95 ${className}`}>
+    <a href={`tel:${SITE.phoneTel}`} aria-label={`Call Agents Diesel Services on ${SITE.phoneDisplay}`} className={`flex h-12 w-12 items-center justify-center rounded-full bg-signal text-white transition hover:bg-signal-dark active:scale-95 ${className}`}>
       <PhoneIcon className="h-5 w-5" />
     </a>
   )

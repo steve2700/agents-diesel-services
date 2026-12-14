@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { WhatsAppIcon } from "@/components/icons"
 import { AREAS, PROBLEMS } from "@/lib/areas"
 import { WA_LINK } from "@/lib/site"
-import { trackWhatsAppClick } from "@/lib/analytics"
+import { trackLead } from "@/lib/analytics"
 
 const field = "h-12 w-full rounded-2xl border-2 border-chrome/40 bg-white px-4 text-lg text-ink placeholder:text-chrome focus:border-signal focus:outline-none"
 const chip = (on: boolean) =>
@@ -40,15 +40,24 @@ export function JobCard({ defaultProblem = "", defaultArea = "", defaultTruck = 
     return lines.join("\n")
   }, [ref, name, truck, problem, status, area, phone, details])
 
+  const [step, setStep] = useState(0)
+  const canNext = [problem, truck.trim(), true][step]
+
   const send = () => {
     if (!ready) return
-    trackWhatsAppClick()
+    trackLead("quote")
     window.open(WA_LINK(message), "_blank", "noopener,noreferrer")
   }
 
   return (
     <div id="job-card" className="grid scroll-mt-28 gap-8 lg:grid-cols-[1fr_380px]">
       <div className="rounded-[2rem] bg-steel p-6 text-ink md:p-8">
+        <p className="text-sm text-graphite">Step {step + 1} of 4</p>
+        <div className="mb-6 mt-2 h-2 rounded-full bg-chrome/30" aria-hidden="true">
+          <div className="h-full rounded-full bg-signal transition-[width] duration-300" style={{ width: `${(step + 1) * 25}%` }} />
+        </div>
+
+        {step === 0 && (<>
         <fieldset>
           <legend className="font-display text-2xl font-semibold">What is wrong?</legend>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -58,21 +67,15 @@ export function JobCard({ defaultProblem = "", defaultArea = "", defaultTruck = 
           </div>
         </fieldset>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
+        </>)}
+
+        {step === 1 && (<>
+        <div className="grid gap-5">
           <label className="block">
             <span className="font-display text-2xl font-semibold">Truck make and model</span>
             <input className={`${field} mt-2`} value={truck} onChange={(e) => setTruck(e.target.value)} placeholder="Volvo FH 440, Isuzu FTR 850" autoComplete="off" />
           </label>
-          <label className="block">
-            <span className="font-display text-2xl font-semibold">Where is the truck?</span>
-            <select className={`${field} mt-2`} value={area} onChange={(e) => setArea(e.target.value)}>
-              <option value="">Choose an area</option>
-              {AREAS.map((a) => <option key={a.slug} value={a.name}>{a.name}</option>)}
-              <option value="Other Gauteng area">Other Gauteng area</option>
-            </select>
-          </label>
         </div>
-
         <fieldset className="mt-6">
           <legend className="font-display text-2xl font-semibold">Can it still drive?</legend>
           <div className="mt-3 flex gap-2">
@@ -81,8 +84,21 @@ export function JobCard({ defaultProblem = "", defaultArea = "", defaultTruck = 
             ))}
           </div>
         </fieldset>
+        </>)}
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
+        {step === 2 && (<>
+          <label className="block">
+            <span className="font-display text-2xl font-semibold">Where is the truck?</span>
+            <select className={`${field} mt-2`} value={area} onChange={(e) => setArea(e.target.value)}>
+              <option value="">Choose an area</option>
+              {AREAS.map((a) => <option key={a.slug} value={a.name}>{a.name}</option>)}
+              <option value="Other Gauteng area">Other Gauteng area</option>
+            </select>
+          </label>
+        </>)}
+
+        {step === 3 && (<>
+        <div className="grid gap-5 md:grid-cols-2">
           <label className="block">
             <span className="font-display text-2xl font-semibold">Your name</span>
             <input className={`${field} mt-2`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name and company" autoComplete="name" />
@@ -105,6 +121,17 @@ export function JobCard({ defaultProblem = "", defaultArea = "", defaultTruck = 
         <p className="mt-3 text-center text-sm text-graphite">
           {ready ? "WhatsApp opens with your job card ready to send. Add photos in the chat." : "Pick the problem, add your truck and your name to send."}
         </p>
+        </>)}
+
+        <div className="mt-6 flex gap-3">
+          {step > 0 && (
+            <button type="button" onClick={() => setStep(step - 1)} className="h-14 rounded-full border-2 border-ink px-7 font-display text-xl font-semibold">Back</button>
+          )}
+          {step < 3 && (
+            <button type="button" onClick={() => setStep(step + 1)} disabled={!canNext} className="h-14 flex-1 rounded-full bg-ink font-display text-2xl font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+          )}
+        </div>
+        {step < 3 && <p className="mt-3 text-center text-sm text-graphite">{canNext ? "Next goes to the following question. Back lets you change an answer." : "Answer this step to continue."}</p>}
       </div>
 
       {/* Live ticket preview */}
